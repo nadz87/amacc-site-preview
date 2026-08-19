@@ -1,0 +1,38 @@
+---
+import '../styles/tokens.css';
+import Nav from '../components/Nav.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; title: string; description: string; }
+const { lang, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang === 'en' ? 'en-MY' : 'ms-MY'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* Temporary GitHub Pages client preview — must not get indexed or compete
+        with the real amacc.com.my in search. Remove this at real launch. */}
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="alternate" hreflang="ms-MY" href="https://www.amacc.com.my/" />
+    <link rel="alternate" hreflang="en-MY" href="https://www.amacc.com.my/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.amacc.com.my/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+  </head>
+  <body>
+    <Nav lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

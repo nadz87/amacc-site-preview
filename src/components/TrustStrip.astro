@@ -1,0 +1,60 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+
+/* Every one of these is currently buried in About-page body copy on the live site.
+   The client count is deliberately absent: the homepage claims 1,000+ while the
+   About page says 100+, and we do not publish a number nobody has confirmed. */
+const items = [
+  { label: tr('trust.since'), value: '2009', sub: `${new Date().getFullYear() - 2009} ${lang === 'en' ? 'years' : 'tahun'}`, mono: true },
+  { label: tr('trust.mia'), value: 'MIA 25854', sub: 'Malaysian Institute of Accountants', mono: true },
+  { label: tr('trust.mof'), value: 'MOF', sub: tr('trust.mofSub') },
+  { label: tr('trust.lzs'), value: 'LZS', sub: tr('trust.lzsSub') },
+];
+---
+
+<section class="trust" aria-label={tr('trust.mia')}>
+  <div class="shell trust__grid">
+    {items.map((it) => (
+      <div class="trust__item">
+        <p class="eyebrow">{it.label}</p>
+        <p class:list={['trust__value', it.mono && 'tabular']}>{it.value}</p>
+        <p class="trust__sub">{it.sub}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .trust { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem); }
+
+  .trust__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .trust__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--hairline);
+  }
+  .trust__item:first-child { padding-left: 0; border-left: 0; }
+
+  .trust__value {
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .trust__sub { font-size: var(--step--1); color: var(--navy-soft); }
+
+  @media (max-width: 720px) {
+    .trust__item { padding-left: 0; border-left: 0; }
+  }
+</style>

@@ -1,0 +1,207 @@
+---
+import { services } from '../data/services';
+import type { Lang } from '../i18n/ui';
+import { withBase } from '../utils/url';
+
+interface Props { lang: Lang; countLabel: string; }
+const { lang, countLabel } = Astro.props;
+---
+
+<div class="acc" data-accordion>
+  {services.map((s, i) => (
+    <a
+      class:list={['acc__item', i === 0 && 'is-active']}
+      href={withBase(s.href[lang])}
+      data-acc-item
+      aria-current={i === 0 ? 'true' : undefined}
+    >
+      <img src={withBase(s.image)} alt="" width="600" height="820" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+      <span class="acc__scrim"></span>
+
+      <span class="acc__rail" aria-hidden="true">{s.rail[lang]}</span>
+
+      <span class="acc__open">
+        <span class="acc__title">
+          <span>{s[lang].line1}</span>
+          {s[lang].line2 && <span>{s[lang].line2}</span>}
+        </span>
+        <span class="acc__count">
+          <b>{s.count}</b>
+          <i>{countLabel}</i>
+        </span>
+      </span>
+
+      <span class="sr-only">{s[lang].name} — {s.count} {countLabel}</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .acc {
+    display: flex;
+    gap: 7px;
+    /* Fixed px, not vh: a vh height changes proportion on short laptops and makes the
+       collapsed strips read as pills rather than cards. */
+    height: clamp(380px, 40vw, 430px);
+    /* Right-anchored: the group's right edge holds while cards redistribute. */
+    justify-content: flex-end;
+  }
+
+  .acc__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 58px;
+    /* Smaller than the section radius on purpose — 22px on a 58px strip is a lozenge. */
+    border-radius: 15px;
+    overflow: hidden;
+    background: var(--navy-mid);
+    text-decoration: none;
+    color: #fff;
+    isolation: isolate;
+    transition: flex-grow 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .acc__item.is-active { flex-grow: 4.6; }
+
+  .acc__item img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Collapsed cards sit back: desaturated and darkened, per the reference. */
+    filter: grayscale(0.55) brightness(0.62);
+    transform: scale(1.04);
+    transition: filter 450ms ease, transform 700ms ease;
+  }
+  .acc__item.is-active img {
+    filter: grayscale(0) brightness(0.94);
+    transform: scale(1);
+  }
+
+  .acc__scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 62%;
+    background: linear-gradient(to top, rgb(20 28 51 / 0.92) 12%, rgb(20 28 51 / 0.55) 48%, transparent);
+    pointer-events: none;
+  }
+
+  /* Collapsed label: reads bottom-to-top, as in the recording. */
+  .acc__rail {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    /* Must be one transform: the individual `rotate` property is applied BEFORE
+       `transform`, which flips the X axis and sends translateX(-50%) the wrong way. */
+    transform: translateX(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 200ms ease;
+  }
+  .acc__item.is-active .acc__rail { opacity: 0; transition-duration: 120ms; }
+
+  .acc__open {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 240ms ease 120ms, transform 320ms ease 120ms;
+    pointer-events: none;
+  }
+  .acc__item.is-active .acc__open { opacity: 1; transform: none; }
+
+  .acc__title {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(1.05rem, 1.6vw, 1.32rem);
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    line-height: 1.08;
+    white-space: nowrap;
+  }
+
+  .acc__count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+  .acc__count b { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.04em; }
+  .acc__count i {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.72;
+    margin-top: 3px;
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* Below the desktop breakpoint an accordion is unusable — become a snap-scroll row. */
+  @media (max-width: 900px) {
+    .acc {
+      height: 340px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .acc__item {
+      flex: 0 0 208px;
+      scroll-snap-align: start;
+      transition: none;
+    }
+    .acc__item.is-active { flex-grow: 0; }
+    .acc__item img { filter: grayscale(0) brightness(0.9); transform: none; }
+    .acc__rail { display: none; }
+    .acc__open { opacity: 1; transform: none; padding: 16px; }
+    .acc__title { font-size: 1.02rem; }
+    .acc__count b { font-size: 1.3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acc__item, .acc__item img, .acc__open, .acc__rail { transition: none; }
+  }
+</style>
+
+<script>
+  // Hover drives expansion on pointer devices, matching the reference recording.
+  // Focus and click also set it, so keyboard and touch reach every card.
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((acc) => {
+    const items = [...acc.querySelectorAll<HTMLElement>('[data-acc-item]')];
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const wide = window.matchMedia('(min-width: 901px)');
+
+    const activate = (el: HTMLElement) => {
+      if (!wide.matches) return;
+      for (const item of items) {
+        const on = item === el;
+        item.classList.toggle('is-active', on);
+        if (on) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+      }
+    };
+
+    for (const item of items) {
+      if (fine.matches) item.addEventListener('pointerenter', () => activate(item));
+      item.addEventListener('focus', () => activate(item));
+      // On touch, the first tap opens the card; a second tap follows the link.
+      item.addEventListener('click', (e) => {
+        if (fine.matches || item.classList.contains('is-active')) return;
+        e.preventDefault();
+        activate(item);
+      });
+    }
+  });
+</script>

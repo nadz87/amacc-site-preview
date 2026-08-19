@@ -1,0 +1,241 @@
+---
+import { tiers, baseline, rows } from '../data/packages';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+const nf = new Intl.NumberFormat(lang === 'en' ? 'en-MY' : 'ms-MY');
+---
+
+<section class="pkg" id="pakej">
+  <div class="shell">
+    <div class="pkg__head">
+      <div>
+        <p class="eyebrow">{tr('packages.eyebrow')}</p>
+        <h2 class="pkg__h">{tr('packages.h')}</h2>
+      </div>
+      <p class="pkg__lede">{tr('packages.lede')}</p>
+    </div>
+
+    <div class="pkg__baseline">
+      <span class="pkg__baseline-label">{tr('packages.baseline')}</span>
+      <ul>
+        {baseline[lang].map((it) => <li>{it}</li>)}
+      </ul>
+    </div>
+
+    <div class="pkg__tablewrap">
+      <table class="pkg__table">
+        <caption class="sr-only">{tr('packages.compareLabel')}</caption>
+        <thead>
+          <tr>
+            <th class="pkg__labelcol" scope="col"></th>
+            {tiers.map((tier) => (
+              <th class:list={['pkg__tiercol', tier.popular && 'is-popular']} scope="col">
+                {tier.popular && <span class="pkg__badge">{tr('packages.popular')}</span>}
+                <span class="pkg__tiername">{tier[lang].name}</span>
+                <span class="pkg__price tabular">
+                  <i>RM</i>{nf.format(tier.price)}
+                </span>
+                <a class="btn pkg__cta" href="#konsultasi">{tr('packages.cta')}</a>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th class="pkg__labelcol" scope="row">{row[lang]}</th>
+              {row.values.map((v, i) => (
+                <td class:list={[tiers[i].popular && 'is-popular']}>
+                  {v === true && <span class="pkg__yes" aria-label={tr('packages.yes')}>&#10003;</span>}
+                  {v === false && <span class="pkg__no" aria-hidden="true">&ndash;</span>}
+                  {typeof v === 'object' && <span class="pkg__val">{v[lang]}</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="pkg__footnote">{tr('packages.footnote')}</p>
+  </div>
+</section>
+
+<style>
+  .pkg { padding-block: clamp(3rem, 6vw, 5rem); }
+
+  .pkg__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    margin-bottom: 1.75rem;
+  }
+  .pkg__h { font-size: var(--step-3); letter-spacing: -0.04em; margin-top: 0.4rem; max-width: 18ch; }
+  .pkg__lede { color: var(--navy-soft); max-width: 32ch; font-size: var(--step--1); text-align: right; }
+
+  .pkg__baseline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+    background: var(--inset);
+    border-radius: var(--r-md);
+    padding: 1rem 1.3rem;
+    margin-bottom: 1.5rem;
+  }
+  .pkg__baseline-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--navy-faint);
+    flex: 0 0 100%;
+  }
+  .pkg__baseline ul { list-style: none; display: contents; margin: 0; padding: 0; }
+  .pkg__baseline li {
+    font-size: 0.82rem;
+    color: var(--navy-soft);
+  }
+  .pkg__baseline li:not(:last-child)::after {
+    content: '\00b7';
+    margin-left: 0.9rem;
+    color: var(--navy-faint);
+  }
+
+  .pkg__tablewrap {
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+    /* Per the CSS overflow spec, overflow-x: auto forces overflow-y to compute as
+       auto too (a non-"visible" axis pulls "visible" to "auto" on the other axis) —
+       so the "Paling Popular" badge's negative-offset overhang gets clipped by this
+       wrapper's own top edge unless there's padding above the table to hold it. */
+    padding-top: 26px;
+  }
+
+  .pkg__table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 760px;
+  }
+
+  .pkg__labelcol {
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.86rem;
+    color: var(--ink);
+    padding: 0.85rem 1.1rem;
+    /* Sticky so the feature name stays visible while comparing tiers on a narrow screen. */
+    position: sticky;
+    left: 0;
+    background: var(--canvas);
+    border-right: 1px solid var(--hairline);
+    white-space: normal;
+    max-width: 260px;
+  }
+  thead .pkg__labelcol { background: var(--canvas); }
+
+  .pkg__tiercol {
+    padding: 1.4rem 1.3rem;
+    text-align: left;
+    vertical-align: top;
+    min-width: 168px;
+    border-left: 1px solid var(--hairline);
+  }
+  .pkg__tiercol.is-popular {
+    position: relative;
+    background: var(--inset);
+    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+    border-top: 2px solid var(--ink);
+    border-radius: 12px 12px 0 0;
+  }
+
+  /* Overhangs the row's top edge instead of consuming internal height — otherwise
+     the badge pushes this column's price and CTA out of line with the other three. */
+  .pkg__badge {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-block;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    box-shadow: 0 0 0 4px var(--canvas);
+  }
+  .pkg__tiername { display: block; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .pkg__price {
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0.3rem 0 0.9rem;
+  }
+  .pkg__price i { font-style: normal; font-size: 0.95rem; font-weight: 600; margin-right: 0.2rem; opacity: 0.6; }
+
+  .pkg__cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8rem;
+  }
+  .pkg__tiercol:not(.is-popular) .pkg__cta {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+  }
+  .pkg__tiercol:not(.is-popular) .pkg__cta:hover { background: var(--inset); }
+
+  tbody tr td, tbody tr th {
+    border-top: 1px solid var(--hairline);
+  }
+  tbody tr:first-child td, tbody tr:first-child th { border-top: none; }
+  tbody td {
+    padding: 0.72rem 1.3rem;
+    border-left: 1px solid var(--hairline);
+  }
+  tbody td.is-popular {
+    background: var(--inset);
+    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+  }
+  tbody tr:last-child td.is-popular {
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0 0 12px 12px;
+  }
+
+  .pkg__yes { color: var(--ink); font-weight: 700; }
+  .pkg__no { color: var(--hairline); font-weight: 700; }
+  .pkg__val { font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+
+  .pkg__footnote {
+    font-size: 0.8rem;
+    color: var(--navy-faint);
+    margin-top: 1.1rem;
+    max-width: 70ch;
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .pkg__head { flex-direction: column; align-items: flex-start; }
+    .pkg__lede { text-align: left; }
+  }
+</style>

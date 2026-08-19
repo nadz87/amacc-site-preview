@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import RiskSection from '../../components/RiskSection.astro';
+import ServicesGrid from '../../components/ServicesGrid.astro';
+import PackagesSection from '../../components/PackagesSection.astro';
+import Footer from '../../components/Footer.astro';
+
+const lang = 'en' as const;
+---
+
+<Base
+  lang={lang}
+  title="AMACC — Corporate Secretarial, Accounting & Tax in Bandar Baru Bangi"
+  description="A corporate services firm in Bandar Baru Bangi since 2009. Company secretarial, accounting, taxation and zakat for Malaysian SMEs."
+>
+  <Hero lang={lang} />
+  <TrustStrip lang={lang} />
+  <RiskSection lang={lang} />
+  <ServicesGrid lang={lang} />
+  <PackagesSection lang={lang} />
+  <Footer slot="footer" lang={lang} />
+</Base>

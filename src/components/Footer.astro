@@ -1,0 +1,138 @@
+---
+import { services } from '../data/services';
+import { t, type Lang } from '../i18n/ui';
+import { withBase } from '../utils/url';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+const langBase = lang === 'en' ? '/en' : '';
+const year = 2026; // static build timestamp is unavailable in this environment
+
+const firmLinks = [
+  { label: tr('nav.about'), href: withBase(`${langBase}/#tentang`) },
+  { label: tr('nav.packages'), href: withBase(`${langBase}/#pakej`) },
+  { label: tr('nav.insights'), href: withBase(`${langBase}/#insight`) },
+  { label: tr('nav.cta'), href: withBase(`${langBase}/#konsultasi`) },
+];
+---
+
+<footer class="ftr">
+  <div class="shell">
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a class="ftr__logo" href={withBase(langBase || '/')} aria-label="AMACC">
+          <span>AMACC</span><i aria-hidden="true"></i>
+        </a>
+        <p class="ftr__tagline">{tr('footer.tagline')}</p>
+      </div>
+
+      <nav class="ftr__col" aria-label={tr('footer.navHeading')}>
+        <p class="eyebrow">{tr('footer.navHeading')}</p>
+        <ul>
+          {services.map((s) => (
+            <li><a href={withBase(s.href[lang])}>{s[lang].name}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-label={tr('footer.firmHeading')}>
+        <p class="eyebrow">{tr('footer.firmHeading')}</p>
+        <ul>
+          {firmLinks.map((l) => (
+            <li><a href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <p class="eyebrow">{tr('footer.contactHeading')}</p>
+        <ul>
+          <li><a href="tel:+60389208081" class="code">+6 03-8920 8081</a></li>
+          <li><a href="mailto:contact@amacc.com.my">contact@amacc.com.my</a></li>
+          <li class="ftr__address">{tr('footer.address')}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__bar">
+      <p class="ftr__entities">{tr('footer.entities')}</p>
+      <p class="ftr__rights">&copy; {year} AMACC Sdn Bhd. {tr('footer.rights')}</p>
+    </div>
+
+    <p class="ftr__preview">{tr('footer.preview')}</p>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--hairline);
+    background: var(--inset);
+    padding-block: clamp(2.5rem, 5vw, 3.5rem) 1.75rem;
+  }
+
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .ftr__brand { display: flex; flex-direction: column; gap: 0.85rem; }
+  .ftr__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.05em;
+    text-decoration: none;
+    color: var(--ink);
+    width: fit-content;
+  }
+  .ftr__logo i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); margin-top: 2px; }
+  .ftr__tagline { color: var(--navy-soft); font-size: 0.88rem; max-width: 30ch; }
+
+  .ftr__col ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+  .ftr__col a {
+    text-decoration: none;
+    color: var(--navy-soft);
+    font-size: 0.88rem;
+    transition: color 0.15s ease;
+  }
+  .ftr__col a:hover { color: var(--ink); }
+  .ftr__address { font-size: 0.84rem; color: var(--navy-soft); max-width: 30ch; line-height: 1.55; }
+
+  .ftr__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-top: 1.25rem;
+  }
+  .ftr__entities, .ftr__rights {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--navy-faint);
+    letter-spacing: 0.01em;
+  }
+
+  .ftr__preview {
+    margin-top: 1rem;
+    font-size: 0.76rem;
+    color: var(--navy-faint);
+    text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .ftr__grid { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+    .ftr__brand { grid-column: span 2; }
+  }
+  @media (max-width: 560px) {
+    .ftr__grid { grid-template-columns: 1fr; }
+    .ftr__brand { grid-column: span 1; }
+    .ftr__bar { flex-direction: column; gap: 0.4rem; }
+  }
+</style>

@@ -1,0 +1,237 @@
+---
+import { services } from '../data/services';
+import { t, type Lang } from '../i18n/ui';
+import { withBase } from '../utils/url';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+
+// Flagship first (their own site brands itself around corporate secretarial —
+// "We are the Leader in Corporate Secretarial Services"), the compliance trio
+// next, Start Up Genius last as a full-width banner since it is a programme,
+// not a filing service. Spans are deliberately uneven, not a uniform 3-col grid.
+const [flagship, second, ...rest] = services;
+const trio = rest.slice(0, 3);
+const banner = rest[3];
+---
+
+<section class="svc" id="perkhidmatan">
+  <div class="shell">
+    <div class="svc__head">
+      <div>
+        <p class="eyebrow">{tr('services.eyebrow')}</p>
+        <h2 class="svc__h">{tr('services.h')}</h2>
+      </div>
+      <p class="svc__lede">{tr('services.lede')}</p>
+    </div>
+
+    <div class="svc__grid">
+      <a class="card card--flagship" href={withBase(flagship.href[lang])}>
+        <div class="card__media">
+          <img src={withBase(flagship.image)} alt="" width="600" height="820" loading="lazy" decoding="async" />
+        </div>
+        <div class="card__body">
+          <p class="card__count code">{flagship.count} {tr('hero.services')}</p>
+          <h3 class="card__title">{flagship[lang].name}</h3>
+          <p class="card__blurb">{flagship[lang].blurb}</p>
+          <ul class="card__items">
+            {flagship[lang].items.slice(0, 4).map((it) => <li>{it}</li>)}
+          </ul>
+          <p class="card__items-more">+{flagship[lang].items.length - 4} {tr('services.more')}</p>
+          <span class="card__link">{tr('services.link')} <i aria-hidden="true">&rarr;</i></span>
+        </div>
+      </a>
+
+      <a class="card card--tall" href={withBase(second.href[lang])}>
+        <div class="card__media">
+          <img src={withBase(second.image)} alt="" width="600" height="820" loading="lazy" decoding="async" />
+        </div>
+        <div class="card__body">
+          <p class="card__count code">{second.count} {tr('hero.services')}</p>
+          <h3 class="card__title">{second[lang].name}</h3>
+          <p class="card__blurb">{second[lang].blurb}</p>
+          <ul class="card__items">
+            {second[lang].items.slice(0, 3).map((it) => <li>{it}</li>)}
+          </ul>
+          <span class="card__link">{tr('services.link')} <i aria-hidden="true">&rarr;</i></span>
+        </div>
+      </a>
+
+      {trio.map((s) => (
+        <a class="card" href={withBase(s.href[lang])}>
+          <div class="card__media card__media--short">
+            <img src={withBase(s.image)} alt="" width="600" height="820" loading="lazy" decoding="async" />
+          </div>
+          <div class="card__body">
+            <p class="card__count code">{s.count} {tr('hero.services')}</p>
+            <h3 class="card__title">{s[lang].name}</h3>
+            <p class="card__blurb">{s[lang].blurb}</p>
+            <span class="card__link">{tr('services.link')} <i aria-hidden="true">&rarr;</i></span>
+          </div>
+        </a>
+      ))}
+
+      {banner && (
+        <a class="card card--banner" href={withBase(banner.href[lang])}>
+          <div class="card__media">
+            <img src={withBase(banner.image)} alt="" width="600" height="820" loading="lazy" decoding="async" />
+          </div>
+          <div class="card__body">
+            <p class="card__count code">{banner.count} {tr('hero.services')}</p>
+            <h3 class="card__title">{banner[lang].name}</h3>
+            <p class="card__blurb">{banner[lang].blurb}</p>
+            <ul class="card__items card__items--row">
+              {banner[lang].items.slice(0, 5).map((it) => <li>{it}</li>)}
+            </ul>
+            <span class="card__link">{tr('services.link')} <i aria-hidden="true">&rarr;</i></span>
+          </div>
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .svc { padding-block: clamp(3rem, 6vw, 5rem); }
+
+  .svc__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+  .svc__h { font-size: var(--step-3); letter-spacing: -0.04em; margin-top: 0.4rem; max-width: 16ch; }
+  .svc__lede { color: var(--navy-soft); max-width: 34ch; font-size: var(--step--1); text-align: right; }
+
+  .svc__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .card:hover { border-color: var(--navy-soft); transform: translateY(-2px); }
+
+  .card__media { aspect-ratio: 4 / 3; overflow: hidden; background: var(--inset); }
+  .card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .card__media--short { aspect-ratio: 16 / 10; }
+
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.3rem 1.4rem 1.5rem;
+    flex: 1 1 auto;
+  }
+
+  .card__count {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--navy-faint);
+  }
+
+  /* Fixed-height title block: two lines reserved regardless of whether the name
+     wraps to one line or two, so every card's blurb starts at the same baseline. */
+  .card__title {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.16;
+    min-height: calc(1.16em * 2);
+  }
+
+  .card__blurb { color: var(--navy-soft); font-size: 0.92rem; max-width: 46ch; }
+
+  .card__items {
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .card__items li {
+    font-size: 0.83rem;
+    color: var(--navy-soft);
+    padding-left: 1.1rem;
+    position: relative;
+  }
+  .card__items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--navy-faint);
+  }
+  .card__items-more { font-size: 0.78rem; color: var(--navy-faint); }
+
+  /* Links pinned to the bottom of the card, not wherever the blurb happened to end. */
+  .card__link {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .card__link i { transition: transform 0.15s ease; }
+  .card:hover .card__link i { transform: translateX(3px); }
+
+  .card--flagship { grid-column: span 7; }
+  .card--flagship .card__media { aspect-ratio: 16 / 9; }
+  .card--tall { grid-column: span 5; }
+
+  .card--flagship .card__body,
+  .card--tall .card__body { padding: 1.6rem 1.75rem 1.85rem; }
+  .card--flagship .card__title,
+  .card--tall .card__title { font-size: 1.55rem; }
+
+  .svc__grid > .card:nth-of-type(3),
+  .svc__grid > .card:nth-of-type(4),
+  .svc__grid > .card:nth-of-type(5) { grid-column: span 4; }
+
+  .card--banner {
+    grid-column: span 12;
+    flex-direction: row;
+  }
+  .card--banner .card__media { flex: 0 0 clamp(220px, 32%, 380px); aspect-ratio: auto; }
+  .card--banner .card__body { justify-content: center; padding: 1.75rem clamp(1.5rem, 3vw, 2.5rem); }
+  .card--banner .card__title { font-size: 1.65rem; min-height: 0; }
+  .card--banner .card__items--row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.3rem;
+    margin-top: 0.5rem;
+  }
+  .card--banner .card__items--row li { padding-left: 1.1rem; }
+
+  @media (max-width: 980px) {
+    .svc__head { flex-direction: column; align-items: flex-start; }
+    .svc__lede { text-align: left; }
+
+    .card--flagship, .card--tall,
+    .svc__grid > .card:nth-of-type(3),
+    .svc__grid > .card:nth-of-type(4),
+    .svc__grid > .card:nth-of-type(5) { grid-column: span 12; }
+
+    .card--banner { flex-direction: column; }
+    .card--banner .card__media { flex-basis: auto; aspect-ratio: 16 / 10; }
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+import { t, type Lang } from '../i18n/ui';
+import { withBase } from '../utils/url';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+// Language prefix within the site, distinct from the deploy base path — withBase()
+// adds the latter (e.g. /amacc-site-preview) on top of whatever this resolves to.
+const langBase = lang === 'en' ? '/en' : '';
+const otherLang = lang === 'en' ? '/' : '/en/';
+---
+
+<header class="nav">
+  <div class="shell nav__row">
+    <a class="nav__logo" href={withBase(langBase || '/')} aria-label="AMACC">
+      <span>AMACC</span><i aria-hidden="true"></i>
+    </a>
+
+    <nav class="nav__links" aria-label={tr('nav.menu')}>
+      <a href={withBase(`${langBase}/#perkhidmatan`)}>{tr('nav.services')}</a>
+      <a href={withBase(`${langBase}/#tentang`)}>{tr('nav.about')}</a>
+      <a href={withBase(`${langBase}/#pakej`)}>{tr('nav.packages')}</a>
+      <a href={withBase(`${langBase}/#insight`)}>{tr('nav.insights')}</a>
+    </nav>
+
+    <div class="nav__end">
+      <a class="nav__lang" href={withBase(otherLang)} hreflang={lang === 'en' ? 'ms' : 'en'}>
+        {lang === 'en' ? 'BM' : 'EN'}
+      </a>
+      <a class="btn nav__cta" href={withBase(`${langBase}/#konsultasi`)}>{tr('nav.cta')}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 255 255 / 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+  }
+  .nav__row {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-block: 1.05rem;
+  }
+
+  .nav__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 1.32rem;
+    letter-spacing: -0.05em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  /* The caret dot is one of the few places red is allowed. */
+  .nav__logo i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-top: 2px;
+  }
+
+  .nav__links {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2rem);
+    margin-inline: auto;
+  }
+  .nav__links a {
+    text-decoration: none;
+    color: var(--navy-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+  .nav__links a:hover { color: var(--ink); }
+
+  .nav__end { display: flex; align-items: center; gap: 1.1rem; }
+  .nav__lang {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+  }
+  .nav__lang:hover { background: var(--inset); }
+  .nav__cta { padding: 0.72rem 1.25rem; }
+
+  @media (max-width: 900px) {
+    .nav__links { display: none; }
+    .nav__end { margin-inline-start: auto; }
+  }
+  /* The consultation CTA is the whole point of the page — shrink it on small
+     screens, never hide it. */
+  @media (max-width: 560px) {
+    .nav__end { gap: 0.6rem; }
+    .nav__cta { padding: 0.62rem 0.95rem; font-size: 0.78rem; }
+    .nav__lang { padding: 0.3rem 0.45rem; font-size: 0.68rem; }
+    .nav__logo { font-size: 1.15rem; }
+  }
+</style>

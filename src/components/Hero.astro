@@ -1,0 +1,124 @@
+---
+import ServiceAccordion from './ServiceAccordion.astro';
+import { services } from '../data/services';
+import { t, type Lang } from '../i18n/ui';
+import { withBase } from '../utils/url';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="hero">
+  <div class="shell hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">{tr('hero.eyebrow')}</p>
+
+      <h1 class="hero__h1">
+        <span>{tr('hero.l1')}</span>
+        <span>{tr('hero.l2')}</span>
+        <span>{tr('hero.l3')}</span>
+      </h1>
+
+      <p class="hero__lede">{tr('hero.lede')}</p>
+
+      {/* The reference searches courses; here it routes to the right service page. */}
+      <form class="router" data-router>
+        <label class="sr-only" for="router-select">{tr('hero.routerLabel')}</label>
+        <select id="router-select" name="service" required>
+          <option value="" selected disabled>{tr('hero.routerPlaceholder')}</option>
+          {services.map((s) => (
+            <option value={withBase(s.href[lang])}>{s[lang].name}</option>
+          ))}
+        </select>
+        <button class="btn" type="submit">{tr('hero.routerGo')}</button>
+      </form>
+    </div>
+
+    <div class="hero__cards">
+      <ServiceAccordion lang={lang} countLabel={tr('hero.services')} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vw, 4.2rem) clamp(2.5rem, 6vw, 5rem); }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+    align-items: center;
+  }
+
+  .hero__copy { display: flex; flex-direction: column; gap: 1.35rem; }
+
+  .hero__h1 {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--step-4);
+    letter-spacing: -0.048em;
+    line-height: 0.95;
+  }
+
+  .hero__lede {
+    color: var(--navy-soft);
+    max-width: 40ch;
+    font-size: var(--step-0);
+  }
+
+  .router {
+    display: flex;
+    gap: 8px;
+    max-width: 430px;
+    margin-top: 0.35rem;
+  }
+  .router select {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--ink);
+    background: var(--inset);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    padding: 0.95rem 1rem;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--navy-soft) 50%),
+      linear-gradient(135deg, var(--navy-soft) 50%, transparent 50%);
+    background-position: calc(100% - 20px) calc(50% + 2px), calc(100% - 15px) calc(50% + 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+  .router select:invalid { color: var(--navy-faint); }
+  .router .btn { flex: 0 0 auto; padding-inline: 1.6rem; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    /* minmax(0, 1fr), not 1fr: a bare 1fr track has min-width auto, so the scrolling
+       card row pushes the column past the viewport and the body scrolls sideways. */
+    .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; }
+    .hero__cards {
+      min-width: 0;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-router]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const select = form.querySelector<HTMLSelectElement>('select');
+      const href = select?.value;
+      if (href) window.location.href = href;
+    });
+  });
+</script>

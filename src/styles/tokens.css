@@ -1,0 +1,132 @@
+/* AMACC design tokens — navy-led on white, red held to a whisper.
+   Warmth is carried entirely by photography, so the neutral is deliberately
+   navy-biased rather than warmed: a grey tilted toward the accent reads as chosen. */
+
+:root {
+  /* navy — ink & structure */
+  --ink:        #141C33;
+  --navy-mid:   #2E3A5C;
+  --navy-soft:  #5A6785;
+  --navy-faint: #8792A8;
+
+  /* ground & rule */
+  --canvas:  #FFFFFF;
+  --inset:   #F4F6F9;
+  --hairline:#E2E6ED;
+
+  /* accent — whisper only: logo caret, deadline chips, required markers, active dot */
+  --red:      #D42033;
+  --red-wash: #FDE8EA;
+
+  /* type */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* scale */
+  --step--1: clamp(0.82rem, 0.79rem + 0.14vw, 0.9rem);
+  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --step-3:  clamp(2rem, 1.6rem + 2vw, 3rem);
+  --step-4:  clamp(2.6rem, 1.8rem + 4vw, 4.6rem);
+
+  /* geometry */
+  --r-sm: 9px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --shell: 1240px;
+  --gutter: clamp(1.15rem, 4vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+
+/* Statutory references are codes — CP204, MIA 25854 — so they get a mono register. */
+.code, .tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--navy-faint);
+  margin: 0;
+}
+
+/* Primary action is the navy pill. Red is never a button. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9rem 1.6rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--step--1);
+  letter-spacing: -0.01em;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+.btn:hover { background: var(--navy-mid); }
+.btn:active { transform: scale(0.985); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+}
+.btn--ghost:hover { background: var(--inset); }
+
+:where(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
